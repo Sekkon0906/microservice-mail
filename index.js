@@ -37,7 +37,13 @@ function requireKey(req, res, next) {
   next();
 }
 
-/* ── Salud ── */
+/* ── Health check del proveedor (Render): SIEMPRE 200 si el proceso vive ──
+   Deliberadamente NO comprueba el SMTP: si lo hiciera, un SMTP mal configurado
+   haría que Render reiniciara el servicio en bucle. Para el diagnóstico real
+   del correo está /salud. */
+app.get('/healthz', (_req, res) => res.json({ ok: true, servicio: 'gestek-mail-service' }));
+
+/* ── Salud detallada: verifica el SMTP de verdad (503 si falla) ── */
 app.get('/salud', async (_req, res) => {
   const out = { ok: true, servicio: 'gestek-mail-service' };
   try { out.smtp = await verificarSmtp(); }
